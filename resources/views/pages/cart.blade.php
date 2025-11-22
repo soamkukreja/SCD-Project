@@ -64,12 +64,38 @@
             </tbody>
         </table>
 
-        <form method="POST" action="{{ route('cart.checkout') }}">
-            @csrf
-            <div class="text-center">
-                <button type="submit" class="btn btn-success btn-lg">Proceed to Checkout</button>
-            </div>
-        </form>
+        {{-- Checkout Form --}}
+        <div class="mt-5 p-4 border rounded">
+            <h4 class="text-center mb-4">🧾 Enter Your Details</h4>
+
+            <form method="POST" action="{{ route('cart.checkout') }}">
+                @csrf
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Full Name</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Address</label>
+                    <textarea name="address" class="form-control" rows="3" required></textarea>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success btn-lg">Submit Order</button>
+                </div>
+            </form>
+        </div>
     @endif
 </div>
 @endsection

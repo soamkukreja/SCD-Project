@@ -1,38 +1,115 @@
-<?php
+<?php 
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PageController; // Your website controller
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\ProductController;
+use Illuminate\Http\Request;
+
+/*
+|--------------------------------------------------------------------------
+| Public Website Routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/menu', [PageController::class, 'menu'])->name('menu');
+Route::get('/product/{slug}', [PageController::class, 'product'])->name('product.show');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+
+/*
+|--------------------------------------------------------------------------
+| Cart Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/add', [CartController::class, 'add'])->name('cart.add');
+    Route::post('/remove', [CartController::class, 'remove'])->name('cart.remove');
+    Route::post('/update', [CartController::class, 'update'])->name('cart.update');
+    Route::post('/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Login Routes (Fixed Email & Password)
+|--------------------------------------------------------------------------
+*/
+Route::get('/login', function () {
+    return view('pages.login'); // login.blade.php
+})->name('login');
+
+Route::post('/login', function (Request $request) {
+    $email = $request->input('email');
+    $password = $request->input('password');
+
+    if ($email === 'admin@example.com' && $password === '12345') {
+        session(['admin_logged_in' => true]);
+        return redirect()->route('admin.products.index');
+    }
+
+    return back()->with('error', 'Incorrect email or password!');
+})->name('login.submit');
+
+Route::get('/logout', function () {
+    session()->forget('admin_logged_in');
+    return redirect()->route('home')->with('success', 'Logged out successfully!');
+})->name('logout');
 
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-| These routes handle your Frosty Delights website pages.
-| Keep Laravel’s default auth routes (if installed) below these.
+| Admin Panel Routes (Protected by Session)
 |--------------------------------------------------------------------------
 */
+Route::prefix('admin')->group(function () {
 
-// 🌟 Frosty Delights Routes
-Route::get('/', [PageController::class, 'home'])->name('home');             // Home page
-Route::get('/menu', [PageController::class, 'menu'])->name('menu');         // Menu (6 flavors)
-Route::get('/product/{slug}', [PageController::class, 'product'])->name('product.show'); // Product details
-Route::get('/about', [PageController::class, 'about'])->name('about');      // About page
-Route::get('/contact', [PageController::class, 'contact'])->name('contact'); // Contact page
-// 🛒 Cart Routes
-Route::get('/cart', [\App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/add', [\App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
-Route::post('/cart/remove', [\App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
-Route::post('/cart/checkout', [\App\Http\Controllers\CartController::class, 'checkout'])->name('cart.checkout');
-Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
+    // Admin products list
+    Route::get('/products', function () {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Please login first!');
+        }
+        return app(ProductController::class)->index();
+    })->name('admin.products.index');
 
+    // Create product
+    Route::get('/products/create', function () {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Please login first!');
+        }
+        return app(ProductController::class)->create();
+    })->name('admin.products.create');
 
+    // Store product
+    Route::post('/products', function (Request $request) {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Please login first!');
+        }
+        return app(ProductController::class)->store($request);
+    })->name('admin.products.store');
 
+    // Edit product
+    Route::get('/products/{id}/edit', function ($id) {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Please login first!');
+        }
+        return app(ProductController::class)->edit($id);
+    })->name('admin.products.edit');
 
-// 🌟 (Optional) Keep default Laravel Breeze / Jetstream routes below
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    // Update product
+    Route::put('/products/{id}', function (Request $request, $id) {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Please login first!');
+        }
+        return app(ProductController::class)->update($request, $id);
+    })->name('admin.products.update');
 
-require __DIR__.'/auth.php';
+    // Delete product
+    Route::delete('/products/{id}', function ($id) {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Please login first!');
+        }
+        return app(ProductController::class)->destroy($id);
+    })->name('admin.products.destroy');
+
+});

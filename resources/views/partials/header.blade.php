@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg sticky-top shadow-sm">
   <div class="container">
     <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
-      <div class="logo-circle"></div>
+      <div class="logo-circle">🍦</div>
       <span class="ms-2">Frosty Delights</span>
     </a>
 
@@ -14,23 +14,41 @@
         <li class="nav-item">
           <a class="nav-link {{ Request::routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
         </li>
+
         <li class="nav-item">
           <a class="nav-link {{ Request::routeIs('menu') ? 'active' : '' }}" href="{{ route('menu') }}">Menu</a>
         </li>
+
         <li class="nav-item">
+          @php
+              $totalCartItems = 0;
+              if(session('cart')) {
+                  foreach(session('cart') as $item) {
+                      $totalCartItems += $item['quantity'];
+                  }
+              }
+          @endphp
           <a class="nav-link {{ Request::routeIs('cart.index') ? 'active' : '' }}" href="{{ route('cart.index') }}">
             Cart
-            @if(session('cart') && count(session('cart')) > 0)
-              <span class="badge ms-1" style="background-color:#D63384;">{{ count(session('cart')) }}</span>
+            @if($totalCartItems > 0)
+              <span class="badge ms-1" style="background-color:#D63384;">{{ $totalCartItems }}</span>
             @endif
           </a>
         </li>
+
         <li class="nav-item">
           <a class="nav-link {{ Request::routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">About</a>
         </li>
+
         <li class="nav-item">
           <a class="nav-link {{ Request::routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a>
         </li>
+
+        <!-- 🌟 Login Button Added -->
+        <li class="nav-item ms-2">
+          <a class="btn login-btn" href="{{ route('login') }}">Login</a>
+        </li>
+
       </ul>
     </div>
   </div>
@@ -38,12 +56,12 @@
 
 <style>
   .navbar {
-    background-color: #FDECEF; /* light pink background */
+    background-color: #FDECEF;
   }
 
   .navbar .navbar-brand {
     font-weight: 600;
-    color: #5C3D46; /* soft dark pinkish text */
+    color: #5C3D46;
   }
 
   .navbar .nav-link {
@@ -52,16 +70,16 @@
   }
 
   .navbar .nav-link:hover {
-    color: #D63384; /* hover color */
+    color: #D63384;
   }
 
   .navbar .nav-link.active {
-    color: #D63384; /* active route color */
+    color: #D63384;
     font-weight: 600;
   }
 
   .logo-circle {
-    background-color: #F8C8DC;
+    background-color: #d63384;
     color: white;
     font-weight: bold;
     border-radius: 50%;
@@ -75,5 +93,19 @@
   .badge {
     font-size: 0.75rem;
     vertical-align: middle;
+  }
+
+  /* 🌟 Login Button Styling */
+  .login-btn {
+    background-color: #D63384;
+    color: white !important;
+    padding: 6px 14px;
+    border-radius: 20px;
+    transition: 0.3s;
+  }
+
+  .login-btn:hover {
+    background-color: #b8256c;
+    color: white !important;
   }
 </style>
