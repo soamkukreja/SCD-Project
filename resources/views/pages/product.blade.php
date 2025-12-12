@@ -6,7 +6,11 @@
 <div class="container py-5">
   <div class="row align-items-center">
     <div class="col-md-6 text-center">
-      <img src="{{ asset('images/' . $product->image) }}" class="img-fluid rounded shadow-sm" alt="{{ $product->name }}">
+    <img 
+  src="{{ asset( Str::startsWith($product->image, 'images/') ? $product->image : 'images/' . $product->image ) }}" 
+  class="img-fluid rounded shadow-sm" 
+  alt="{{ $product->name }}">
+
     </div>
 
     <div class="col-md-6">

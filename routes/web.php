@@ -1,10 +1,13 @@
 <?php 
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProductController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\AdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,71 +48,48 @@ Route::post('/login', function (Request $request) {
 
     if ($email === 'admin@example.com' && $password === '12345') {
         session(['admin_logged_in' => true]);
-        return redirect()->route('admin.products.index');
+        return redirect()->route('admin.dashboard');
     }
 
     return back()->with('error', 'Incorrect email or password!');
 })->name('login.submit');
 
-Route::get('/logout', function () {
+Route::post('/logout', function () {
     session()->forget('admin_logged_in');
     return redirect()->route('home')->with('success', 'Logged out successfully!');
 })->name('logout');
 
+Route::get('/menu', [ProductController::class, 'allProducts'])->name('menu');
+Route::get('/menu/{category}', [ProductController::class, 'categoryProducts'])->name('menu.category');
 
 /*
 |--------------------------------------------------------------------------
-| Admin Panel Routes (Protected by Session)
+| Admin Panel Routes (Protected with AdminAuth Middleware)
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware('admin.auth')->group(function () {
 
-    // Admin products list
-    Route::get('/products', function () {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login')->with('error', 'Please login first!');
-        }
-        return app(ProductController::class)->index();
-    })->name('admin.products.index');
+    // Dashboard
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
-    // Create product
-    Route::get('/products/create', function () {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login')->with('error', 'Please login first!');
-        }
-        return app(ProductController::class)->create();
-    })->name('admin.products.create');
+    // Products Module
+    Route::get('/products', [ProductController::class, 'index'])->name('admin.products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])->name('admin.products.create');
+    Route::post('/products', [ProductController::class, 'store'])->name('admin.products.store'); 
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('admin.products.edit');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('admin.products.update');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::get('/search-products', [ProductController::class, 'search'])->name('products.search');
+    
+    // Categories Module
+    Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::get('/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
-    // Store product
-    Route::post('/products', function (Request $request) {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login')->with('error', 'Please login first!');
-        }
-        return app(ProductController::class)->store($request);
-    })->name('admin.products.store');
-
-    // Edit product
-    Route::get('/products/{id}/edit', function ($id) {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login')->with('error', 'Please login first!');
-        }
-        return app(ProductController::class)->edit($id);
-    })->name('admin.products.edit');
-
-    // Update product
-    Route::put('/products/{id}', function (Request $request, $id) {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login')->with('error', 'Please login first!');
-        }
-        return app(ProductController::class)->update($request, $id);
-    })->name('admin.products.update');
-
-    // Delete product
-    Route::delete('/products/{id}', function ($id) {
-        if (!session('admin_logged_in')) {
-            return redirect()->route('login')->with('error', 'Please login first!');
-        }
-        return app(ProductController::class)->destroy($id);
-    })->name('admin.products.destroy');
-
+    // Orders Module
+    Route::get('/orders', [OrderController::class, 'index'])->name('admin.order.index');
+    Route::post('/orders/{id}/status', [OrderController::class, 'updateStatus'])->name('admin.order.updateStatus');
 });

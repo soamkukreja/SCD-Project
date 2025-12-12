@@ -1,9 +1,30 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-@section('title', 'Admin Login')
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-@section('content')
-<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+        .btn-pink {
+            background-color: #ff69b4;
+            color: white;
+        }
+        .btn-pink:hover {
+            background-color: #ff4fa3;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 100vh;">
     <div class="login-box" style="background:white;padding:30px;width:350px;border-radius:15px;box-shadow:0 0 20px rgba(0,0,0,0.1);">
         <h3 class="text-center mb-3">Admin Login</h3>
 
@@ -29,4 +50,6 @@
         </form>
     </div>
 </div>
-@endsection
+
+</body>
+</html>

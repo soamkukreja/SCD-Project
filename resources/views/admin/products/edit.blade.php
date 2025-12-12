@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('partials.adminheader')
 
 @section('title', 'Edit Product')
 
@@ -51,13 +51,21 @@
             </div>
         </div>
 
-        {{-- Image Upload --}}
+        {{-- Category --}}
+        <div class="mb-3">
+            <label for="category" class="form-label">Category (Flavor)</label>
+            <input type="text" name="category" id="category" class="form-control" placeholder="e.g., Vanilla, Chocolate" value="{{ old('category', $product->category) }}">
+        </div>
+
+        {{-- Image Upload with Preview --}}
         <div class="mb-3">
             <label for="image" class="form-label">Image</label>
             <input type="file" name="image" id="image" class="form-control">
-            @if($product->image)
-                <img src="{{ asset($product->image) }}" width="100" class="mt-2 rounded">
-            @endif
+            
+            {{-- IMAGE PREVIEW --}}
+            <img id="previewImage" 
+                 src="{{ $product->image ? asset($product->image) : '' }}" 
+                 alt="Preview" class="img-fluid mt-2" style="max-width:200px; display: {{ $product->image ? 'block' : 'none' }};">
         </div>
 
         {{-- Featured Checkbox --}}
@@ -76,4 +84,25 @@
     </form>
 
 </div>
+
+{{-- IMAGE PREVIEW SCRIPT --}}
+<script>
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('previewImage');
+
+    if(file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            preview.src = event.target.result;
+            preview.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = '{{ $product->image ? asset($product->image) : '' }}';
+        preview.style.display = '{{ $product->image ? 'block' : 'none' }}';
+    }
+});
+</script>
+
 @endsection

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('partials.adminheader')
 
 @section('title', 'Add New Product')
 
@@ -47,10 +47,19 @@
             </div>
         </div>
 
-        {{-- Image Upload --}}
+        {{-- Category --}}
+        <div class="mb-3">
+            <label for="category" class="form-label">Category (Flavor)</label>
+            <input type="text" name="category" id="category" class="form-control" placeholder="e.g., Vanilla, Chocolate" value="{{ old('category') }}">
+        </div>
+
+        {{-- Image Upload with Preview --}}
         <div class="mb-3">
             <label for="image" class="form-label">Image</label>
             <input type="file" name="image" id="image" class="form-control">
+
+            {{-- IMAGE PREVIEW --}}
+            <img id="previewImage" src="" alt="Preview" class="img-fluid mt-2" style="max-width:200px; display:none;">
         </div>
 
         {{-- Featured Checkbox --}}
@@ -68,4 +77,25 @@
     </form>
 
 </div>
+
+{{-- IMAGE PREVIEW SCRIPT --}}
+<script>
+document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('previewImage');
+
+    if(file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            preview.src = event.target.result;
+            preview.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+});
+</script>
+
 @endsection

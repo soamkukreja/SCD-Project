@@ -18,7 +18,7 @@
             @forelse($featured as $f)
                 <div class="col-md-4">
                     <div class="card flavor-card h-100 text-center">
-                        <img src="{{ asset('images/' . $f->image) }}" 
+                        <img src="{{ asset(\Illuminate\Support\Str::startsWith($f->image, 'images/') ? $f->image : 'images/' . $f->image) }}" 
                              class="card-img-top" 
                              alt="{{ $f->name }}">
                         <div class="card-body">

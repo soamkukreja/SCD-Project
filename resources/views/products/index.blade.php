@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('partials.adminheader')
 
 @section('title', 'Forestry Delight Products')
 

@@ -11,6 +11,7 @@
 
     <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
       <ul class="navbar-nav">
+
         <li class="nav-item">
           <a class="nav-link {{ Request::routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
         </li>
@@ -31,7 +32,9 @@
           <a class="nav-link {{ Request::routeIs('cart.index') ? 'active' : '' }}" href="{{ route('cart.index') }}">
             Cart
             @if($totalCartItems > 0)
-              <span class="badge ms-1" style="background-color:#D63384;">{{ $totalCartItems }}</span>
+              <span class="badge ms-1" style="background-color:#D63384;">
+                {{ $totalCartItems }}
+              </span>
             @endif
           </a>
         </li>
@@ -42,11 +45,6 @@
 
         <li class="nav-item">
           <a class="nav-link {{ Request::routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a>
-        </li>
-
-        <!-- 🌟 Login Button Added -->
-        <li class="nav-item ms-2">
-          <a class="btn login-btn" href="{{ route('login') }}">Login</a>
         </li>
 
       </ul>
@@ -93,19 +91,5 @@
   .badge {
     font-size: 0.75rem;
     vertical-align: middle;
-  }
-
-  /* 🌟 Login Button Styling */
-  .login-btn {
-    background-color: #D63384;
-    color: white !important;
-    padding: 6px 14px;
-    border-radius: 20px;
-    transition: 0.3s;
-  }
-
-  .login-btn:hover {
-    background-color: #b8256c;
-    color: white !important;
   }
 </style>

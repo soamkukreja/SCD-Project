@@ -1,19 +1,16 @@
-@extends('layouts.app')
+@extends('partials.adminheader')
 
 @section('title', 'Admin Products')
 
 @section('content')
 <div class="container py-5">
 
-    {{-- Header, Add Button & Logout --}}
+    {{-- Header & Add Button --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3">Product List</h1>
         <div>
             <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
                 Add New Product
-            </a>
-            <a href="{{ route('logout') }}" class="btn btn-danger">
-                Logout
             </a>
         </div>
     </div>

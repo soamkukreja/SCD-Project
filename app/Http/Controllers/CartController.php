@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Order;
+
 
 class CartController extends Controller
 {
@@ -81,18 +83,41 @@ class CartController extends Controller
 
     // 💳 Checkout Page (Save user info + clear cart)
     public function checkout(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100',
-            'email' => 'required|email',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string|max:255',
-        ]);
+{
+    // 1️⃣ Validate the form input
+    $request->validate([
+        'name'    => 'required|string|max:100',
+        'email'   => 'required|email',
+        'phone'   => 'required|string|max:20',
+        'address' => 'required|string|max:255',
+    ]);
 
-        // (Optional) You can store the order in the database here.
-
-        session()->forget('cart'); // Empty the cart after checkout
-
-        return redirect()->route('cart.index')->with('success', '🎉 Thank you for your order! We will contact you soon.');
+    // 2️⃣ Get cart from session
+    $cart = session()->get('cart', []);
+    if (empty($cart)) {
+        return back()->with('error', 'Your cart is empty!');
     }
+
+    // 3️⃣ Calculate total price
+    $total = 0;
+    foreach ($cart as $item) {
+        $total += $item['price'] * $item['quantity'];
+    }
+
+    // 4️⃣ Save order to database
+    $order = Order::create([
+        'customer_name'    => $request->name,
+        'customer_phone'   => $request->phone,
+        'customer_address' => $request->address,
+        'total_price'      => $total,
+        'status'           => 'pending',
+    ]);
+
+    // 5️⃣ Clear cart after saving
+    session()->forget('cart');
+
+    // 6️⃣ Redirect with success message
+    return redirect()->route('cart.index')->with('success', '🎉 Order placed successfully!');
+}
+
 }
